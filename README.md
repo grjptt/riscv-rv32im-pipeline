@@ -1,8 +1,8 @@
 # RV32IM 5-Stage Pipelined CPU (Verilog)
 
-A synthesizable RV32IM RISC-V CPU written in Verilog, built from scratch as a learning project and eventual FPGA target. This repo covers the base pipeline: full RV32I integer ISA, the RV32M multiply/divide extension, hazard handling (forwarding + stalling), and behavioral verification with Icarus Verilog.
+A synthesizable RV32IM RISC-V CPU written in Verilog, built from scratch as a learning project and eventual FPGA target. This repo covers the base pipeline: full RV32I integer ISA, the RV32M multiply/divide extension, hazard handling (forwarding + stalling), and behavioral verification with vivado.
 
-This is stage 1 of a larger project. A second repo (or branch — see [Roadmap](#roadmap)) will extend this design with an AXI4-Lite memory interface for real FPGA deployment on Vivado.
+
 
 ---
 
@@ -68,7 +68,6 @@ Classic 5-stage in-order pipeline:
 ├── sw/                   # test programs (machine code, one instr/line)
 │   ├── test.hex
 │   └── test2.hex
-├── .gitignore
 └── README.md
 ```
 
@@ -99,35 +98,16 @@ Classic 5-stage in-order pipeline:
 
 - **RV32I**: all arithmetic/logic (R-type, I-type), loads/stores (LB/LH/LW/LBU/LHU, SB/SH/SW), branches (BEQ/BNE/BLT/BGE/BLTU/BGEU), JAL/JALR, LUI/AUIPC.
 - **RV32M**: MUL, MULH, MULHSU, MULHU, DIV, DIVU, REM, REMU — including divide-by-zero and signed-overflow edge cases per the RISC-V spec (e.g. `DIV` by zero returns `-1`, `REMU` by zero returns the dividend).
-- **SYSTEM** opcode (ECALL/EBREAK) is currently decoded as a NOP — CSR/exception handling is on the roadmap.
+
 
 ## Simulation
 
-Verified with **Icarus Verilog**. Two directed test programs exercise the pipeline:
 
 - `test.hex` / `tb_cpu.v` — ALU forwarding (EX/MEM and MEM/WB paths), MUL/DIV/REM, load-use stall, branch taken/not-taken, JAL, divide-by-zero edge cases, LUI/AUIPC.
 - `test2.hex` / `tb_cpu2.v` — negative-operand DIV/REM, DIVU bit-pattern check, back-to-back forwarding through divide results, BNE/BEQ, signed MUL/MULH.
 
-Both testbenches self-check against expected register values and print `ALL TESTS PASSED` on success.
 
-```bash
-# from repo root
-iverilog -o sim_test  -I rtl rtl/*.v tb/tb_cpu.v
-vvp sim_test
 
-iverilog -o sim_test2 -I rtl rtl/*.v tb/tb_cpu2.v
-vvp sim_test2
-```
-
-> Both testbenches point `IMEM_INIT` at a relative path (`sw/test.hex`, `sw/test2.hex`), so run `iverilog`/`vvp` from the repo root as shown above.
-
-## Roadmap
-
-- CSR file and exception/interrupt handling
-- JTAG/Debug Module integration
-- AXI4-Lite memory interface + BRAM controller (three-layer split: AXI masters in CPU stages → BRAM controllers → minimal UG901-style inference template) — **separate repo**, since it's a distinct architecture built around FPGA synthesis constraints
-- Spike co-simulation for instruction-level validation
-- Longer-term: ASIC RTL-to-GDS flow
 
 ## License
 
